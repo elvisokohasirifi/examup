@@ -21,5 +21,6 @@
 <li class="nav-item"><a class="nav-link" href="{{ backpack_url('setting') }}"><i class="la la-cog nav-icon"></i> Settings</a></li>
 <li class="nav-item"><a class="nav-link" href="{{ backpack_url('activity-log') }}"><i class="la la-stream nav-icon"></i> Activity Logs</a></li>
 <li class="nav-item"><a class="nav-link" href="{{ backpack_url('log') }}"><i class="la la-terminal nav-icon"></i> Error Logs</a></li>
+<div class="d-flex justify-content-end mb-3 mt-3"><x-language-switcher /></div>
 @endif
 @endif

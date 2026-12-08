@@ -13,6 +13,7 @@
 </script>
 @endsection
 
+<div class="d-flex justify-content-end mb-3 mt-3"><x-language-switcher /></div>
 <h2 class="h2 text-center my-4">{{ trans('backpack::base.login') }}</h2>
 <form method="POST" action="{{ route('backpack.auth.login') }}" autocomplete="off" novalidate="">
     @csrf
@@ -69,5 +70,5 @@
         <path fill="#4CAF50" d="M24 44c5.168 0 9.868-1.977 13.409-5.192l-6.19-5.238C29.144 35.091 26.679 36 24 36c-5.189 0-9.617-3.317-11.283-7.946l-6.522 5.025C9.525 39.556 16.72 44 24 44Z"/>
         <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.042 12.042 0 0 1-4.084 5.571h.003l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917Z"/>
     </svg>
-    <span>Continue with Google</span>
+    <span>{{ __('common.continue_with_google') }}</span>
 </a>

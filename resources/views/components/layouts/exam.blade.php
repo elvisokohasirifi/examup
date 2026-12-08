@@ -6,7 +6,32 @@
     <title>{{ $title ?? config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
+    @php
+        $examMessages = [
+            'savingAnswers' => __('exam.saving_answers'),
+            'checkingConnection' => __('exam.checking_connection'),
+            'checking' => __('exam.checking'),
+            'offline' => __('exam.offline'),
+            'unavailable' => __('exam.unavailable_network'),
+            'reconnectToSave' => __('exam.reconnect_to_save'),
+            'online' => __('exam.online'),
+            'connectionUnavailable' => __('exam.connection_strength_unavailable'),
+            'weak' => __('exam.weak'),
+            'moderate' => __('exam.moderate'),
+            'strong' => __('exam.strong'),
+            'estimatedSpeedPrefix' => __('exam.estimated_speed_prefix'),
+            'connectionSuffix' => __('exam.connection_suffix'),
+            'speedUnavailable' => __('exam.speed_unavailable'),
+            'savedOnDevice' => __('exam.saved_on_device'),
+            'answersSavedDevice' => __('exam.answers_saved_device'),
+            'savedReconnectSync' => __('exam.saved_reconnect_sync'),
+            'savedRetrying' => __('exam.saved_retrying'),
+            'savedReconnectContinue' => __('exam.saved_reconnect_continue'),
+        ];
+    @endphp
     <script>
+        const examMessages = @json($examMessages);
+
         (function (c, l, a, r, i, t, y) {
             c[a] = c[a] || function () {
                 (c[a].q = c[a].q || []).push(arguments);
@@ -42,12 +67,12 @@
             secondsUntilFullscreenSubmission: 0,
             timeRemaining: null,
             questionTimeRemaining: null,
-            draftStatus: 'Saving answers securely',
+            draftStatus: examMessages.savingAnswers,
             navigationPending: false,
             draftSyncPending: false,
             examTimerSubmissionPending: false,
-            networkStatus: 'Checking connection',
-            networkStrength: 'Checking',
+            networkStatus: examMessages.checkingConnection,
+            networkStrength: examMessages.checking,
             networkDetail: '',
             networkConnection: null,
             examUrl: window.location.href,
@@ -160,18 +185,18 @@
 
             updateNetworkStatus() {
                 if (!navigator.onLine) {
-                    this.networkStatus = 'Offline';
-                    this.networkStrength = 'Unavailable';
-                    this.networkDetail = 'Reconnect to continue saving answers.';
+                    this.networkStatus = examMessages.offline;
+                    this.networkStrength = examMessages.unavailable;
+                    this.networkDetail = examMessages.reconnectToSave;
 
                     return;
                 }
 
-                this.networkStatus = 'Online';
+                this.networkStatus = examMessages.online;
 
                 if (!this.networkConnection) {
-                    this.networkStrength = 'Unavailable';
-                    this.networkDetail = 'Connection strength is not available in this browser.';
+                    this.networkStrength = examMessages.unavailable;
+                    this.networkDetail = examMessages.connectionUnavailable;
 
                     return;
                 }
@@ -180,16 +205,18 @@
                 const downlink = Number(this.networkConnection.downlink);
 
                 if (['slow-2g', '2g'].includes(effectiveType) || (Number.isFinite(downlink) && downlink < 1)) {
-                    this.networkStrength = 'Weak';
+                    this.networkStrength = examMessages.weak;
                 } else if (effectiveType === '3g' || (Number.isFinite(downlink) && downlink < 5)) {
-                    this.networkStrength = 'Moderate';
+                    this.networkStrength = examMessages.moderate;
                 } else {
-                    this.networkStrength = 'Strong';
+                    this.networkStrength = examMessages.strong;
                 }
 
                 const connectionType = this.networkConnection.type ?? effectiveType?.toUpperCase() ?? 'network';
-                const estimatedSpeed = Number.isFinite(downlink) ? `Estimated ${downlink} Mbps` : 'Speed estimate unavailable';
-                this.networkDetail = `${connectionType} connection. ${estimatedSpeed}.`;
+                const estimatedSpeed = Number.isFinite(downlink)
+                    ? `${examMessages.estimatedSpeedPrefix}${downlink} Mbps`
+                    : examMessages.speedUnavailable;
+                this.networkDetail = `${connectionType} ${examMessages.connectionSuffix} ${estimatedSpeed}.`;
             },
 
             enableHistoryGuard() {
@@ -233,7 +260,7 @@
                     if (this.timeRemaining === 0 && this.attemptActive && !this.examTimerSubmissionPending) {
                         this.examTimerSubmissionPending = true;
                         this.$wire.syncAndSubmitForTimeLimit(this.collectDraft()).catch(() => {
-                            this.draftStatus = 'Saved on this device. Reconnect to finish submitting.';
+                            this.draftStatus = examMessages.savedOnDevice;
                             this.examTimerSubmissionPending = false;
                         });
                     }
@@ -360,7 +387,7 @@
 
                 try {
                     window.localStorage.setItem(key, JSON.stringify(draft));
-                    this.draftStatus = navigator.onLine ? 'Answers saved on this device' : 'Saved on this device. Reconnect to sync.';
+                    this.draftStatus = navigator.onLine ? examMessages.answersSavedDevice : examMessages.savedReconnectSync;
                 } catch (_) {
                     this.draftStatus = 'Your browser could not save a local backup.';
                 }
@@ -435,7 +462,7 @@
 
                     return true;
                 } catch (_) {
-                    this.draftStatus = 'Saved on this device. Retrying when connected.';
+                    this.draftStatus = examMessages.savedRetrying;
 
                     return false;
                 } finally {
@@ -463,7 +490,7 @@
                 const responses = this.collectDraft();
 
                 if (!navigator.onLine) {
-                    this.draftStatus = 'Saved on this device. Reconnect before continuing.';
+                    this.draftStatus = examMessages.savedReconnectContinue;
 
                     return;
                 }
@@ -474,7 +501,7 @@
                     await this.$wire[method](responses);
                     this.draftStatus = 'Answers synchronized';
                 } catch (_) {
-                    this.draftStatus = 'Saved on this device. Retrying when connected.';
+                    this.draftStatus = examMessages.savedRetrying;
                 } finally {
                     this.navigationPending = false;
                 }
